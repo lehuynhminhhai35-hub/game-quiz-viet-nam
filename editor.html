@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Editor - Tùy chỉnh câu hỏi & hình ảnh</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+    min-height: 100vh;
+}
+.editor-header {
+    background: linear-gradient(135deg, #1e293b, #334155);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid #fbbf24;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+.editor-header h1 {
+    font-size: 22px;
+    color: #fbbf24;
+}
+.header-actions {
+    display: flex;
+    gap: 10px;
+}
+.btn {
+    padding: 8px 18px;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: #fbbf24; color: #1e293b; }
+.btn-primary:hover { background: #f59e0b; }
+.btn-secondary { background: #475569; color: #e2e8f0; }
+.btn-secondary:hover { background: #64748b; }
+.btn-danger { background: #ef4444; color: white; }
+.btn-danger:hover { background: #dc2626; }
+.btn-success { background: #22c55e; color: white; }
+.btn-success:hover { background: #16a34a; }
+.btn-small { padding: 5px 12px; font-size: 12px; }
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+/* Tabs */
+.tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 24px;
+    background: #1e293b;
+    border-radius: 12px;
+    padding: 4px;
+}
+.tab {
+    flex: 1;
+    padding: 12px;
+    text-align: center;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+    border: none;
+    font-family: inherit;
+    font-size: 14px;
+    color: #94a3b8;
+    background: transparent;
+}
+.tab:hover { color: #e2e8f0; background: #334155; }
+.tab.active { color: #1e293b; }
+.tab.active[data-region="north"] { background: #ef4444; color: white; }
+.tab.active[data-region="central"] { background: #f97316; color: white; }
+.tab.active[data-region="south"] { background: #22c55e; color: white; }
+
+/* Province card */
+.province-card {
+    background: #1e293b;
+    border-radius: 14px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    border: 1px solid #334155;
+}
+.province-header {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.province-header:hover { background: #334155; }
+.province-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.province-icon { font-size: 28px; }
+.province-name { font-size: 18px; font-weight: 700; }
+.province-slug { font-size: 12px; color: #64748b; }
+.province-toggle {
+    font-size: 20px;
+    color: #64748b;
+    transition: transform 0.3s;
+}
+.province-card.open .province-toggle { transform: rotate(180deg); }
+.province-body {
+    display: none;
+    padding: 0 20px 20px;
+}
+.province-card.open .province-body { display: block; }
+
+/* Province meta fields */
+.meta-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.field-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.field-input {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: inherit;
+    font-size: 14px;
+}
+.field-input:focus { outline: none; border-color: #fbbf24; }
+
+/* Question card */
+.question-card {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid #334155;
+}
+.question-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+.question-number {
+    font-size: 13px;
+    font-weight: 700;
+    color: #fbbf24;
+    background: rgba(251,191,36,0.15);
+    padding: 3px 10px;
+    border-radius: 6px;
+}
+
+/* Image preview */
+.image-section {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 12px;
+}
+.image-preview {
+    width: 160px;
+    height: 90px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #334155;
+    border: 1px solid #475569;
+    flex-shrink: 0;
+}
+.image-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+}
+.image-path {
+    font-size: 12px;
+    color: #64748b;
+    word-break: break-all;
+}
+
+/* Options */
+.options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 12px 0;
+}
+.option-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.option-radio {
+    width: 18px;
+    height: 18px;
+    accent-color: #22c55e;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.option-input {
+    flex: 1;
+    padding: 7px 10px;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    background: #1e293b;
+    color: #e2e8f0;
+    font-family: inherit;
+    font-size: 13px;
+}
+.option-input:focus { outline: none; border-color: #fbbf24; }
+.option-letter {
+    font-weight: 700;
+    color: #fbbf24;
+    font-size: 13px;
+    width: 16px;
+    flex-shrink: 0;
+}
+
+.explain-input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #1e293b;
+    color: #e2e8f0;
+    font-family: inherit;
+    font-size: 13px;
+    min-height: 60px;
+    resize: vertical;
+}
+.explain-input:focus { outline: none; border-color: #fbbf24; }
+
+.question-text-input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #1e293b;
+    color: #e2e8f0;
+    font-family: inherit;
+    font-size: 14px;
+    min-height: 50px;
+    resize: vertical;
+    margin-bottom: 8px;
+}
+.question-text-input:focus { outline: none; border-color: #fbbf24; }
+
+/* Toast */
+.toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #22c55e;
+    color: white;
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 14px;
+    z-index: 1000;
+    transition: transform 0.3s;
+    pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.error { background: #ef4444; }
+.toast.success { background: #22c55e; }
+
+/* Info bar */
+.info-bar {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.6;
+}
+.info-icon { font-size: 24px; flex-shrink: 0; }
+
+/* Fun facts editor */
+.facts-section {
+    background: #1e293b;
+    border-radius: 14px;
+    padding: 20px;
+    margin-top: 20px;
+    border: 1px solid #334155;
+}
+.facts-section h3 {
+    color: #fbbf24;
+    margin-bottom: 12px;
+    font-size: 16px;
+}
+.fact-item {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+}
+.fact-input {
+    flex: 1;
+    padding: 7px 10px;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: inherit;
+    font-size: 13px;
+}
+.fact-input:focus { outline: none; border-color: #fbbf24; }
+
+/* Modal */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+    background: #1e293b;
+    border-radius: 16px;
+    padding: 28px;
+    max-width: 600px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    border: 2px solid #fbbf24;
+}
+.modal h2 { color: #fbbf24; margin-bottom: 16px; font-size: 20px; }
+.modal p { color: #94a3b8; margin-bottom: 12px; font-size: 14px; line-height: 1.6; }
+.modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+.code-block {
+    background: #0f172a;
+    border-radius: 8px;
+    padding: 12px;
+    font-family: 'Consolas', monospace;
+    font-size: 12px;
+    color: #94a3b8;
+    max-height: 300px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    border: 1px solid #334155;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .meta-row, .options-grid { grid-template-columns: 1fr; }
+    .editor-header { padding: 14px 16px; flex-wrap: wrap; gap: 10px; }
+    .editor-header h1 { font-size: 18px; }
+    .container { padding: 16px; }
+    .image-section { flex-direction: column; }
+    .image-preview { width: 100%; height: 120px; }
+}
+</style>
+</head>
+<body>
+
+<div class="editor-header">
+    <h1>Quiz Editor</h1>
+    <div class="header-actions">
+        <button class="btn btn-success" onclick="saveData()">Lưu</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="info-bar">
+        <span class="info-icon">&#9998;</span>
+        <div>
+            <strong>Hướng dẫn:</strong> Chỉnh sửa câu hỏi, đáp án, giải thích và hình ảnh cho mỗi tỉnh.
+            Chọn <strong>đáp án đúng</strong> bằng nút tròn bên trái mỗi lựa chọn.
+            Thay đổi hình ảnh bằng cách chọn file mới (PNG/JPG).
+            Nhấn <strong>"Lưu"</strong> để lưu. Game sẽ tự động cập nhật khi tải lại trang.
+        </div>
+    </div>
+
+    <div class="tabs" id="regionTabs"></div>
+    <div id="provincesContainer"></div>
+
+    <div class="facts-section" id="factsSection">
+        <h3>Fun Facts (hiển thị khi hoàn thành tỉnh)</h3>
+        <div id="factsContainer"></div>
+        <button class="btn btn-secondary btn-small" onclick="addFact()" style="margin-top:8px">+ Thêm fact</button>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Export modal -->
+<div class="modal-overlay" id="exportModal">
+    <div class="modal">
+        <h2>Xuất file data.js</h2>
+        <p>File data.js đã được tạo. Nhấn <strong>"Tải về"</strong> để lưu file, sau đó thay thế file <code>js/data.js</code> trong thư mục game.</p>
+        <div class="code-block" id="exportPreview"></div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeExportModal()">Đóng</button>
+            <button class="btn btn-primary" onclick="downloadFile()">Tải về data.js</button>
+        </div>
+    </div>
+</div>
+
+<!-- Import modal -->
+<div class="modal-overlay" id="importModal">
+    <div class="modal">
+        <h2>Nhập dữ liệu</h2>
+        <p>Chọn file <code>data.js</code> từ thư mục game để tải dữ liệu hiện tại vào editor.</p>
+        <input type="file" id="importFileInput" accept=".js" style="margin: 12px 0;">
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeImportModal()">Hủy</button>
+            <button class="btn btn-primary" onclick="doImport()">Nhập</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/data.js?v=2"></script>
+<script>
+// ─── Editor State ───
+var editorData = JSON.parse(JSON.stringify(DATA));
+var editorFacts = JSON.parse(JSON.stringify(FUN_FACTS));
+var currentRegion = 'north';
+
+// ─── Init ───
+function init() {
+    renderTabs();
+    renderProvinces();
+    renderFacts();
+}
+
+// ─── Region Tabs ───
+function renderTabs() {
+    var tabs = document.getElementById('regionTabs');
+    var regions = [
+        { key: 'north', label: 'Miền Bắc' },
+        { key: 'central', label: 'Miền Trung' },
+        { key: 'south', label: 'Miền Nam' }
+    ];
+    tabs.innerHTML = '';
+    regions.forEach(function(r) {
+        var btn = document.createElement('button');
+        btn.className = 'tab' + (r.key === currentRegion ? ' active' : '');
+        btn.dataset.region = r.key;
+        btn.textContent = r.label + ' (' + editorData[r.key].provinces.length + ')';
+        btn.onclick = function() {
+            currentRegion = r.key;
+            document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+            btn.classList.add('active');
+            renderProvinces();
+        };
+        tabs.appendChild(btn);
+    });
+}
+
+// ─── Render Provinces ───
+function renderProvinces() {
+    var container = document.getElementById('provincesContainer');
+    container.innerHTML = '';
+    var provinces = editorData[currentRegion].provinces;
+
+    provinces.forEach(function(prov, pIdx) {
+        var card = document.createElement('div');
+        card.className = 'province-card';
+        card.innerHTML = buildProvinceHTML(prov, pIdx);
+        container.appendChild(card);
+
+        // Toggle
+        card.querySelector('.province-header').onclick = function() {
+            card.classList.toggle('open');
+        };
+
+        // Bind events
+        bindProvinceEvents(card, pIdx);
+    });
+}
+
+function buildProvinceHTML(prov, pIdx) {
+    var html = '';
+    html += '<div class="province-header">';
+    html += '  <div class="province-info">';
+    html += '    <span class="province-icon">' + (prov.icon || '') + '</span>';
+    html += '    <div>';
+    html += '      <div class="province-name">' + prov.name + '</div>';
+    html += '      <div class="province-slug">' + prov.slug + ' &middot; ' + prov.questions.length + ' câu hỏi</div>';
+    html += '    </div>';
+    html += '  </div>';
+    html += '  <span class="province-toggle">&#9660;</span>';
+    html += '</div>';
+    html += '<div class="province-body">';
+
+    // Province meta
+    html += '<div class="meta-row">';
+    html += '  <div class="field-group">';
+    html += '    <label class="field-label">Tên tỉnh</label>';
+    html += '    <input class="field-input prov-name" value="' + escHtml(prov.name) + '" data-pidx="' + pIdx + '">';
+    html += '  </div>';
+    html += '  <div class="field-group">';
+    html += '    <label class="field-label">Icon (emoji)</label>';
+    html += '    <input class="field-input prov-icon" value="' + escHtml(prov.icon || '') + '" data-pidx="' + pIdx + '">';
+    html += '  </div>';
+    html += '</div>';
+    html += '<div class="meta-row">';
+    html += '  <div class="field-group">';
+    html += '    <label class="field-label">Slug (tên file)</label>';
+    html += '    <input class="field-input prov-slug" value="' + escHtml(prov.slug) + '" data-pidx="' + pIdx + '" disabled style="opacity:0.5">';
+    html += '  </div>';
+    html += '</div>';
+
+    // Questions
+    prov.questions.forEach(function(q, qIdx) {
+        html += buildQuestionHTML(prov, pIdx, q, qIdx);
+    });
+
+    html += '<div style="display:flex;gap:8px;margin-top:8px">';
+    html += '  <button class="btn btn-secondary btn-small add-question-btn" data-pidx="' + pIdx + '">+ Thêm câu hỏi</button>';
+    html += '</div>';
+    html += '</div>';
+
+    return html;
+}
+
+function buildQuestionHTML(prov, pIdx, q, qIdx) {
+    var html = '';
+    html += '<div class="question-card" data-pidx="' + pIdx + '" data-qidx="' + qIdx + '">';
+    html += '  <div class="question-header">';
+    html += '    <span class="question-number">Câu ' + (qIdx + 1) + '</span>';
+    html += '    <button class="btn btn-danger btn-small del-question-btn" data-pidx="' + pIdx + '" data-qidx="' + qIdx + '">Xóa</button>';
+    html += '  </div>';
+
+    // Image
+    html += '  <div class="image-section">';
+    html += '    <img class="image-preview q-img-preview" src="' + (q.image || prov.image || '') + '" data-pidx="' + pIdx + '" data-qidx="' + qIdx + '" onerror="this.style.display=\'none\'">';
+    html += '    <div class="image-controls">';
+    html += '      <span class="image-path">' + (q.image || 'Chưa có hình') + '</span>';
+    html += '      <input type="file" accept="image/png,image/jpeg,image/jpg" class="img-file-input" data-pidx="' + pIdx + '" data-qidx="' + qIdx + '" style="font-size:12px">';
+    html += '      <span style="font-size:11px;color:#64748b">Chọn ảnh PNG/JPG. Đặt file vào thư mục images/</span>';
+    html += '    </div>';
+    html += '  </div>';
+
+    // Question text
+    html += '  <textarea class="question-text-input q-text" data-pidx="' + pIdx + '" data-qidx="' + qIdx + '">' + escHtml(q.q) + '</textarea>';
+
+    // Options
+    html += '  <div class="options-grid">';
+    var letters = ['A', 'B', 'C', 'D'];
+    for (var i = 0; i < 4; i++) {
+        var val = q.opts[i] || '';
+        var checked = (q.ans === i) ? ' checked' : '';
+        html += '<div class="option-field">';
+        html += '  <input type="radio" class="option-radio q-ans" name="ans_' + pIdx + '_' + qIdx + '" value="' + i + '"' + checked + ' data-pidx="' + pIdx + '" data-qidx="' + qIdx + '">';
+        html += '  <span class="option-letter">' + letters[i] + '</span>';
+        html += '  <input class="option-input q-opt" value="' + escHtml(val) + '" data-pidx="' + pIdx + '" data-qidx="' + qIdx + '" data-oidx="' + i + '" placeholder="Lựa chọn ' + letters[i] + '">';
+        html += '</div>';
+    }
+    html += '  </div>';
+
+    // Explain
+    html += '  <div class="field-group">';
+    html += '    <label class="field-label">Giải thích</label>';
+    html += '    <textarea class="explain-input q-explain" data-pidx="' + pIdx + '" data-qidx="' + qIdx + '">' + escHtml(q.explain || '') + '</textarea>';
+    html += '  </div>';
+
+    html += '</div>';
+    return html;
+}
+
+// ─── Bind Events ───
+function bindProvinceEvents(card, pIdx) {
+    // Province meta
+    var nameInput = card.querySelector('.prov-name');
+    if (nameInput) nameInput.oninput = function() {
+        editorData[currentRegion].provinces[pIdx].name = this.value;
+    };
+    var iconInput = card.querySelector('.prov-icon');
+    if (iconInput) iconInput.oninput = function() {
+        editorData[currentRegion].provinces[pIdx].icon = this.value;
+    };
+
+    // Question fields
+    card.querySelectorAll('.q-text').forEach(function(el) {
+        el.oninput = function() {
+            var p = +this.dataset.pidx, q = +this.dataset.qidx;
+            editorData[currentRegion].provinces[p].questions[q].q = this.value;
+        };
+    });
+    card.querySelectorAll('.q-opt').forEach(function(el) {
+        el.oninput = function() {
+            var p = +this.dataset.pidx, q = +this.dataset.qidx, o = +this.dataset.oidx;
+            editorData[currentRegion].provinces[p].questions[q].opts[o] = this.value;
+        };
+    });
+    card.querySelectorAll('.q-ans').forEach(function(el) {
+        el.onchange = function() {
+            var p = +this.dataset.pidx, q = +this.dataset.qidx;
+            editorData[currentRegion].provinces[p].questions[q].ans = +this.value;
+        };
+    });
+    card.querySelectorAll('.q-explain').forEach(function(el) {
+        el.oninput = function() {
+            var p = +this.dataset.pidx, q = +this.dataset.qidx;
+            editorData[currentRegion].provinces[p].questions[q].explain = this.value;
+        };
+    });
+
+    // Image file input
+    card.querySelectorAll('.img-file-input').forEach(function(el) {
+        el.onchange = function() {
+            var p = +this.dataset.pidx, q = +this.dataset.qidx;
+            var file = this.files[0];
+            if (!file) return;
+            var slug = editorData[currentRegion].provinces[p].slug;
+            var ext = file.name.split('.').pop().toLowerCase();
+            var newName = 'images/' + slug + '-' + (q + 1) + '.' + ext;
+            editorData[currentRegion].provinces[p].questions[q].image = newName;
+            // Update province image too if it's the first question
+            if (q === 0) editorData[currentRegion].provinces[p].image = newName;
+
+            // Preview
+            var reader = new FileReader();
+            var imgPreview = card.querySelector('.q-img-preview[data-pidx="' + p + '"][data-qidx="' + q + '"]');
+            var pathSpan = this.parentElement.querySelector('.image-path');
+            reader.onload = function(e) {
+                if (imgPreview) { imgPreview.src = e.target.result; imgPreview.style.display = ''; }
+                if (pathSpan) pathSpan.textContent = newName;
+            };
+            reader.readAsDataURL(file);
+
+            // Upload image file to server
+            uploadImage(file, newName);
+        };
+    });
+
+    // Add question
+    card.querySelectorAll('.add-question-btn').forEach(function(el) {
+        el.onclick = function(e) {
+            e.stopPropagation();
+            var p = +this.dataset.pidx;
+            var prov = editorData[currentRegion].provinces[p];
+            var qNum = prov.questions.length + 1;
+            prov.questions.push({
+                q: 'Câu hỏi mới...',
+                image: 'images/' + prov.slug + '-' + qNum + '.jpg',
+                opts: ['Lựa chọn A', 'Lựa chọn B', 'Lựa chọn C', 'Lựa chọn D'],
+                ans: 0,
+                explain: 'Giải thích...'
+            });
+            renderProvinces();
+            showToast('Đã thêm câu hỏi ' + qNum);
+        };
+    });
+
+    // Delete question
+    card.querySelectorAll('.del-question-btn').forEach(function(el) {
+        el.onclick = function(e) {
+            e.stopPropagation();
+            var p = +this.dataset.pidx, q = +this.dataset.qidx;
+            var prov = editorData[currentRegion].provinces[p];
+            if (prov.questions.length <= 1) {
+                showToast('Không thể xóa câu hỏi cuối cùng!');
+                return;
+            }
+            if (confirm('Xóa câu hỏi ' + (q + 1) + '?')) {
+                prov.questions.splice(q, 1);
+                renderProvinces();
+                showToast('Đã xóa câu hỏi');
+            }
+        };
+    });
+}
+
+// ─── Fun Facts ───
+function renderFacts() {
+    var container = document.getElementById('factsContainer');
+    container.innerHTML = '';
+    editorFacts.forEach(function(fact, i) {
+        var div = document.createElement('div');
+        div.className = 'fact-item';
+        div.innerHTML = '<input class="fact-input" value="' + escHtml(fact) + '" data-fidx="' + i + '">'
+            + '<button class="btn btn-danger btn-small" data-fidx="' + i + '">X</button>';
+        container.appendChild(div);
+
+        div.querySelector('.fact-input').oninput = function() {
+            editorFacts[+this.dataset.fidx] = this.value;
+        };
+        div.querySelector('.btn-danger').onclick = function() {
+            editorFacts.splice(+this.dataset.fidx, 1);
+            renderFacts();
+        };
+    });
+}
+
+function addFact() {
+    editorFacts.push('Fact mới...');
+    renderFacts();
+}
+
+// ─── Export ───
+function exportData() {
+    var output = generateDataJS();
+    document.getElementById('exportPreview').textContent = output.substring(0, 2000) + (output.length > 2000 ? '\n...(truncated)' : '');
+    document.getElementById('exportModal').classList.add('show');
+}
+
+function generateDataJS() {
+    var lines = [];
+    lines.push('// Data file: provinces and fun facts');
+    lines.push('');
+
+    // Rebuild PROVINCE_MAP from editorData to stay in sync
+    var map = {};
+    ['north', 'central', 'south'].forEach(function(region) {
+        editorData[region].provinces.forEach(function(prov, idx) {
+            map[prov.slug] = { nameVi: prov.name, region: region, gameIdx: idx };
+        });
+    });
+    lines.push('// Registry of all provinces (2025 reform)');
+    lines.push('// gameIdx: index into DATA[region].provinces[]');
+    lines.push('const PROVINCE_MAP = ' + stringifyPretty(map) + ';');
+    lines.push('');
+
+    // DATA
+    lines.push('const DATA = {');
+    ['north', 'central', 'south'].forEach(function(region, ri) {
+        var r = editorData[region];
+        lines.push('    ' + region + ': {');
+        lines.push("        name: " + JSON.stringify(r.name) + ",");
+        lines.push("        badgeClass: " + JSON.stringify(r.badgeClass) + ",");
+        lines.push('        provinces: [');
+        r.provinces.forEach(function(prov, pi) {
+            lines.push('            {');
+            lines.push("                name: " + JSON.stringify(prov.name) + ",");
+            lines.push("                slug: " + JSON.stringify(prov.slug) + ",");
+            lines.push("                image: " + JSON.stringify(prov.image) + ",");
+            lines.push("                icon: " + JSON.stringify(prov.icon || '') + ",");
+            lines.push("                landmark: " + JSON.stringify(prov.landmark || '') + ",");
+            lines.push('                questions: [');
+            prov.questions.forEach(function(q, qi) {
+                lines.push('                    {');
+                lines.push("                        q: " + JSON.stringify(q.q) + ",");
+                lines.push("                        image: " + JSON.stringify(q.image || '') + ",");
+                lines.push("                        opts: " + JSON.stringify(q.opts) + ",");
+                lines.push("                        ans: " + q.ans + ",");
+                lines.push("                        explain: " + JSON.stringify(q.explain || ''));
+                lines.push('                    }' + (qi < prov.questions.length - 1 ? ',' : ''));
+            });
+            lines.push('                ]');
+            lines.push('            }' + (pi < r.provinces.length - 1 ? ',' : ''));
+        });
+        lines.push('        ]');
+        lines.push('    }' + (ri < 2 ? ',' : ''));
+    });
+    lines.push('};');
+    lines.push('');
+
+    // FUN_FACTS
+    lines.push('const FUN_FACTS = [');
+    editorFacts.forEach(function(f, i) {
+        lines.push("    " + JSON.stringify(f) + (i < editorFacts.length - 1 ? ',' : ''));
+    });
+    lines.push('];');
+
+    return lines.join('\n');
+}
+
+function downloadFile() {
+    var content = generateDataJS();
+    var blob = new Blob([content], { type: 'text/javascript' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'data.js';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Đã tải về data.js! Thay thế file js/data.js trong thư mục game.');
+    closeExportModal();
+}
+
+function closeExportModal() {
+    document.getElementById('exportModal').classList.remove('show');
+}
+
+// ─── Import ───
+function importData() {
+    document.getElementById('importModal').classList.add('show');
+}
+
+function closeImportModal() {
+    document.getElementById('importModal').classList.remove('show');
+}
+
+function doImport() {
+    var fileInput = document.getElementById('importFileInput');
+    var file = fileInput.files[0];
+    if (!file) { alert('Chưa chọn file!'); return; }
+    var reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            var code = e.target.result;
+            // Extract DATA and FUN_FACTS using eval in a sandbox
+            var sandbox = {};
+            var wrapped = code.replace(/^const /gm, 'sandbox.');
+            eval(wrapped);
+            if (sandbox.DATA) {
+                editorData = JSON.parse(JSON.stringify(sandbox.DATA));
+                showToast('Đã nhập dữ liệu thành công!');
+            }
+            if (sandbox.FUN_FACTS) {
+                editorFacts = JSON.parse(JSON.stringify(sandbox.FUN_FACTS));
+            }
+            currentRegion = 'north';
+            renderTabs();
+            renderProvinces();
+            renderFacts();
+            closeImportModal();
+        } catch(err) {
+            alert('Lỗi khi đọc file: ' + err.message);
+        }
+    };
+    reader.readAsText(file);
+}
+
+// ─── Save image: auto-download with correct filename ───
+function uploadImage(file, targetName) {
+    var fileName = targetName.split('/').pop(); // e.g. "ha-noi-4.jpg"
+    var url = URL.createObjectURL(file);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Đã tải "' + fileName + '" — hãy chuyển vào thư mục images/', 'success');
+}
+
+// ─── Helpers ───
+function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function stringifyPretty(obj) {
+    return JSON.stringify(obj, null, 4);
+}
+
+function showToast(msg, type) {
+    var toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.className = 'toast show' + (type ? ' ' + type : '');
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(function() { toast.className = 'toast'; }, 3000);
+}
+
+// ─── Save / Load (localStorage) ───
+var STORAGE_KEY = 'vn_quiz_editor';
+
+function saveData() {
+    try {
+        var saved = {
+            DATA: editorData,
+            FUN_FACTS: editorFacts
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        showToast('Đã lưu thành công! Game sẽ cập nhật khi tải lại trang.', 'success');
+    } catch(e) {
+        showToast('Lỗi khi lưu: ' + e.message, 'error');
+    }
+}
+
+function loadSavedData() {
+    try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        var saved = JSON.parse(raw);
+        if (saved.DATA) {
+            // Check if localStorage data is stale (fewer questions than data.js)
+            var savedTotal = 0, fileTotal = 0;
+            Object.keys(saved.DATA).forEach(function(r) {
+                if (saved.DATA[r].provinces) saved.DATA[r].provinces.forEach(function(p) { savedTotal += p.questions.length; });
+            });
+            Object.keys(DATA).forEach(function(r) {
+                DATA[r].provinces.forEach(function(p) { fileTotal += p.questions.length; });
+            });
+            if (savedTotal < fileTotal) {
+                // data.js has more content — discard stale localStorage
+                localStorage.removeItem(STORAGE_KEY);
+                showToast('Dữ liệu cũ đã được cập nhật từ data.js mới!', 'success');
+                return;
+            }
+            editorData = JSON.parse(JSON.stringify(saved.DATA));
+        }
+        if (saved.FUN_FACTS) editorFacts = JSON.parse(JSON.stringify(saved.FUN_FACTS));
+    } catch(e) { /* use defaults */ }
+}
+
+function resetData() {
+    if (!confirm('Đặt lại về dữ liệu mặc định? Mọi thay đổi sẽ mất!')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    editorData = JSON.parse(JSON.stringify(DATA));
+    editorFacts = JSON.parse(JSON.stringify(FUN_FACTS));
+    currentRegion = 'north';
+    renderTabs();
+    renderProvinces();
+    renderFacts();
+    showToast('Đã đặt lại dữ liệu mặc định!', 'success');
+}
+
+// ─── Start ───
+loadSavedData();
+init();
+</script>
+</body>
+</html>

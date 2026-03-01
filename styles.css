@@ -1,0 +1,1133 @@
+/* Split CSS from index.html */
+:root {
+  --red: #C8102E;
+  --gold: #FFD700;
+  --gold-dark: #B8960C;
+  --cream: #FFF8E7;
+  --brown: #5C3D1E;
+  --green: #1B5E20;
+  --blue: #0D47A1;
+  --north: #E53935;
+  --central: #FB8C00;
+  --south: #2E7D32;
+  --north-light: #FFCDD2;
+  --central-light: #FFE0B2;
+  --south-light: #C8E6C9;
+
+  /* Theme variables (dark defaults) */
+  --bg-primary: #1a0a00;
+  --text-primary: #fff;
+  --text-secondary: rgba(255,248,231,0.7);
+  --text-muted: rgba(255,248,231,0.5);
+  --text-dim: rgba(255,248,231,0.4);
+  --text-faint: rgba(255,248,231,0.6);
+  --card-bg: rgba(255,248,231,0.05);
+  --card-border: rgba(255,215,0,0.2);
+  --card-glow: rgba(255,215,0,0.05);
+  --overlay-bg: rgba(26,10,0,0.97);
+  --intro-bg: linear-gradient(180deg, rgba(10,6,3,0.95), rgba(10,6,3,0.98));
+  --option-bg: rgba(255,248,231,0.07);
+  --option-border: rgba(255,248,231,0.15);
+  --option-hover-bg: rgba(255,215,0,0.15);
+  --option-hover-border: rgba(255,215,0,0.5);
+  --score-bg: rgba(255,215,0,0.1);
+  --score-border: rgba(255,215,0,0.3);
+  --prov-btn-bg: rgba(255,255,255,0.1);
+  --prov-btn-border: rgba(255,255,255,0.2);
+  --prov-btn-hover: rgba(255,255,255,0.25);
+  --map-stroke: rgba(255,255,255,0.35);
+  --progress-track: rgba(255,255,255,0.1);
+  --timer-track: rgba(255,255,255,0.06);
+  --toast-bg: linear-gradient(135deg, #1a0a00, #2d1200);
+  --toast-shadow: rgba(255,215,0,0.3);
+  --btn-text: #1a0a00;
+  --correct-text: #A5D6A7;
+  --wrong-text: #FFCDD2;
+}
+
+body[data-theme="light"] {
+  --bg-primary: #e3f2fd;
+  --gold: #1E88E5;
+  --gold-dark: #1565C0;
+  --cream: #1a2a3c;
+  --text-primary: #1a2a3c;
+  --text-secondary: rgba(26,42,60,0.75);
+  --text-muted: rgba(26,42,60,0.5);
+  --text-dim: rgba(26,42,60,0.4);
+  --text-faint: rgba(26,42,60,0.6);
+  --card-bg: rgba(255,255,255,0.8);
+  --card-border: rgba(30,136,229,0.2);
+  --card-glow: rgba(30,136,229,0.06);
+  --overlay-bg: rgba(227,242,253,0.97);
+  --intro-bg: linear-gradient(180deg, rgba(227,242,253,0.96), rgba(227,242,253,0.99));
+  --option-bg: rgba(30,136,229,0.05);
+  --option-border: rgba(30,136,229,0.18);
+  --option-hover-bg: rgba(30,136,229,0.12);
+  --option-hover-border: rgba(30,136,229,0.5);
+  --score-bg: rgba(30,136,229,0.08);
+  --score-border: rgba(30,136,229,0.25);
+  --prov-btn-bg: rgba(30,136,229,0.06);
+  --prov-btn-border: rgba(30,136,229,0.15);
+  --prov-btn-hover: rgba(30,136,229,0.15);
+  --map-stroke: rgba(0,0,0,0.2);
+  --progress-track: rgba(30,136,229,0.12);
+  --timer-track: rgba(30,136,229,0.08);
+  --toast-bg: linear-gradient(135deg, #fff, #e3f2fd);
+  --toast-shadow: rgba(30,136,229,0.25);
+  --btn-text: #fff;
+  --correct-text: #2E7D32;
+  --wrong-text: #C62828;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg-primary);
+  font-family: 'Be Vietnam Pro', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: var(--text-primary);
+  transition: background 0.4s ease, color 0.4s ease;
+}
+
+/* Background pattern — dark mode: Hoi An lanterns */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(26,10,0,0.78) 0%, rgba(26,10,0,0.85) 50%, rgba(26,10,0,0.92) 100%),
+    url('images/bg-lantern.jpg') center/cover no-repeat;
+  filter: blur(3px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Decorative pattern overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23FFD700' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Toolbar buttons (restart, theme, sound) */
+.toolbar-btn {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  padding: 8px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  backdrop-filter: blur(8px);
+  color: var(--gold);
+  font-family: 'Be Vietnam Pro', sans-serif;
+  transition: background 0.3s, border-color 0.3s, color 0.3s;
+}
+#restartBtn { font-size: 14px; padding: 8px 14px; }
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* HEADER */
+header {
+  text-align: center;
+  padding: 30px 0 20px;
+  position: relative;
+}
+
+.star-flag {
+  display: block;
+  line-height: 1;
+}
+
+.flag-container {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+}
+
+.flag-pole {
+  width: 3px;
+  height: 46px;
+  background: linear-gradient(to right, #5C3310, #8B5E3C, #5C3310);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.flag-strips {
+  display: flex;
+  position: relative;
+  height: 42px;
+}
+
+.flag-strip {
+  width: 6.4px;
+  height: 100%;
+  background: #da251d;
+  animation: wave-strip 2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.08s);
+}
+
+.flag-strip:nth-child(odd) {
+  background: #d32218;
+}
+
+.flag-star {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 30px;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3));
+  animation: wave-star 2s ease-in-out infinite;
+  animation-delay: 0.2s;
+}
+
+@keyframes wave-strip {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50%      { transform: translateY(-3px) scaleY(1.03); }
+}
+
+@keyframes wave-star {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+  50%      { transform: translate(-50%, -50%) translateY(-2px); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(28px, 5vw, 52px);
+  font-weight: 900;
+  color: var(--gold);
+  text-shadow: 0 0 30px var(--card-glow), 2px 2px 0 var(--red);
+  letter-spacing: 2px;
+  margin: 10px 0 5px;
+}
+
+header p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.score-bar {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+
+.score-item {
+  background: var(--score-bg);
+  border: 1px solid var(--score-border);
+  border-radius: 50px;
+  padding: 8px 20px;
+  text-align: center;
+}
+
+.score-item .label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+}
+
+.score-item .value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+/* MAIN GAME AREA */
+.game-area {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 30px;
+  align-items: start;
+  margin-top: 20px;
+}
+
+@media (max-width: 900px) {
+  .game-area { grid-template-columns: 1fr; }
+}
+
+/* MAP PANEL */
+.map-panel {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  transition: background 0.4s, border-color 0.4s;
+  border-radius: 20px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.map-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--card-glow) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.map-title {
+  text-align: center;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: var(--text-muted);
+  margin-bottom: 15px;
+}
+
+/* REGION BUTTONS / MAP */
+.regions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+/* visually hidden utility (screen-reader only) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* map container and shapes */
+.region-map-container {
+  text-align: center;
+  margin-bottom: 12px;
+  position: relative;
+}
+.region-map {
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+}
+
+/* Province shapes - base */
+.province-shape {
+  stroke: var(--map-stroke);
+  stroke-width: 0.4;
+  cursor: pointer;
+  transition: fill 0.25s, opacity 0.25s, stroke-width 0.2s;
+  fill-rule: evenodd;
+}
+
+/* Region coloring */
+.province-shape[data-region="north"]   { fill: rgba(229,57,53,0.3); }
+.province-shape[data-region="central"] { fill: rgba(251,140,0,0.3); }
+.province-shape[data-region="south"]   { fill: rgba(46,125,50,0.3); }
+
+/* Hover */
+.province-shape:hover {
+  fill: rgba(255,215,0,0.4);
+  stroke: var(--text-primary);
+  stroke-width: 0.8;
+}
+
+/* Selected (currently being quizzed) */
+.province-shape.selected {
+  fill: rgba(255,215,0,0.55);
+  stroke: var(--gold);
+  stroke-width: 1;
+  filter: drop-shadow(0 0 3px rgba(255,215,0,0.4));
+}
+
+/* Completed province */
+.province-shape.done[data-region="north"]   { fill: rgba(229,57,53,0.55); }
+.province-shape.done[data-region="central"] { fill: rgba(251,140,0,0.55); }
+.province-shape.done[data-region="south"]   { fill: rgba(46,125,50,0.55); }
+.province-shape.done {
+  stroke: var(--gold);
+  stroke-width: 0.6;
+}
+
+/* Non-game province (dimmed) */
+.province-no-quiz {
+  opacity: 0.4;
+  cursor: default;
+}
+.province-no-quiz:hover {
+  opacity: 0.6;
+  fill: var(--prov-btn-bg);
+  stroke-width: 0.5;
+}
+
+/* Islands on map (Hoàng Sa & Trường Sa) */
+.island-group {
+  cursor: pointer;
+}
+.island-hitbox {
+  fill: transparent;
+  stroke: none;
+}
+.island-group:hover .island-dot {
+  opacity: 1;
+  filter: drop-shadow(0 0 2px var(--toast-shadow));
+}
+.island-group:hover .island-boundary {
+  stroke: var(--score-border);
+  fill: var(--card-glow);
+}
+.island-dot {
+  fill: var(--gold);
+  opacity: 0.9;
+  transition: opacity 0.2s, filter 0.2s;
+}
+.island-boundary {
+  fill: var(--card-glow);
+  stroke: var(--card-border);
+  stroke-width: 0.5;
+  stroke-dasharray: 3 2;
+  transition: stroke 0.2s, fill 0.2s;
+}
+.island-title {
+  fill: var(--text-primary);
+  font-size: 8px;
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
+  letter-spacing: 0.5px;
+}
+.island-subtitle {
+  fill: var(--gold);
+  font-size: 6px;
+  text-anchor: middle;
+  pointer-events: none;
+  opacity: 0.8;
+}
+.sea-label {
+  fill: var(--text-dim);
+  font-size: 11px;
+  font-style: italic;
+  text-anchor: middle;
+  pointer-events: none;
+  letter-spacing: 1.5px;
+}
+
+/* Map tooltip */
+.map-tooltip-div {
+  position: absolute;
+  pointer-events: none;
+  background: var(--overlay-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  color: var(--cream);
+  font-size: 11px;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 10;
+}
+.map-tooltip-div.visible {
+  opacity: 1;
+}
+
+.region-label {
+  fill: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  text-anchor: middle;
+  pointer-events: none;
+  opacity: 0.7;
+}
+.region-stat {
+  fill: var(--gold);
+  font-size: 11px;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.region-btn {
+  position: relative;
+  border: none;
+  border-radius: 16px;
+  padding: 18px 24px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.region-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(circle at center, rgba(255,255,255,0.15), transparent 70%);
+}
+
+.region-btn:hover::before { opacity: 1; }
+.region-btn:hover { transform: translateX(5px) scale(1.01); }
+
+.region-btn.north { background: linear-gradient(135deg, #C62828, #E53935); box-shadow: 0 4px 20px rgba(229,57,53,0.4); }
+.region-btn.central { background: linear-gradient(135deg, #E65100, #FB8C00); box-shadow: 0 4px 20px rgba(251,140,0,0.4); }
+.region-btn.south { background: linear-gradient(135deg, #1B5E20, #2E7D32); box-shadow: 0 4px 20px rgba(46,125,50,0.4); }
+
+.region-btn.active { transform: translateX(10px) scale(1.02); }
+.region-btn.active::after {
+  content: '◀';
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.region-icon { font-size: 36px; flex-shrink: 0; }
+
+.region-info h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.region-info p {
+  font-size: 12px;
+  color: rgba(255,255,255,0.75);
+  margin-top: 3px;
+}
+
+.region-progress {
+  margin-left: auto;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.region-progress .prog-num {
+  font-size: 22px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.9);
+}
+
+.region-progress .prog-label {
+  font-size: 10px;
+  color: rgba(255,255,255,0.6);
+  text-transform: uppercase;
+}
+
+/* Province selector */
+.province-grid {
+  display: none;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 8px;
+  padding: 15px 0 5px;
+  animation: slideDown 0.3s ease;
+}
+
+.province-grid.show { display: grid; }
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.prov-btn {
+  background: var(--prov-btn-bg);
+  border: 1px solid var(--prov-btn-border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  color: var(--text-primary);
+  font-size: 11px;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  position: relative;
+}
+
+.prov-btn:hover {
+  background: var(--prov-btn-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.prov-btn.done {
+  background: var(--score-bg);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.prov-btn.done::after {
+  content: '✓';
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: var(--gold);
+  color: var(--btn-text);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font-size: 10px;
+  display: grid;
+  place-items: center;
+}
+
+/* RIGHT PANEL */
+.right-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* QUIZ CARD */
+.quiz-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  transition: background 0.4s, border-color 0.4s;
+  border-radius: 20px;
+  padding: 25px;
+  min-height: 300px;
+  position: relative;
+  overflow: hidden;
+}
+
+.quiz-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 150px; height: 150px;
+  background: radial-gradient(circle, var(--card-glow) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.quiz-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 250px;
+  text-align: center;
+  color: var(--text-dim);
+}
+
+.quiz-placeholder .big-icon { font-size: 60px; margin-bottom: 15px; }
+.quiz-placeholder p { font-size: 14px; line-height: 1.7; }
+
+.quiz-content { display: none; }
+.quiz-content.show { display: block; }
+.quiz-placeholder.hide { display: none; }
+
+.quiz-location {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.quiz-location .badge {
+  padding: 4px 12px;
+  border-radius: 50px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.badge.north { background: var(--north); }
+.badge.central { background: var(--central); }
+.badge.south { background: var(--south); }
+
+.quiz-location .prov-name {
+  font-size: 13px;
+  color: var(--text-faint);
+}
+
+.question-num {
+  font-size: 11px;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+
+.question-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--cream);
+  margin-bottom: 20px;
+}
+
+.quiz-img {
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  border-radius: 14px;
+  margin-bottom: 15px;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.option-btn {
+  background: var(--option-bg);
+  border: 1.5px solid var(--option-border);
+  border-radius: 12px;
+  padding: 12px 16px;
+  color: var(--cream);
+  font-size: 14px;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  cursor: pointer;
+  transition: all 0.25s;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.option-btn:hover:not(:disabled) {
+  background: var(--option-hover-bg);
+  border-color: var(--option-hover-border);
+  transform: translateX(4px);
+}
+
+.option-btn .opt-letter {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--score-bg);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.option-btn.correct {
+  background: rgba(76,175,80,0.2);
+  border-color: #4CAF50;
+  color: var(--correct-text);
+  animation: correctPop 0.4s ease;
+}
+
+.option-btn.correct .opt-letter { background: #4CAF50; color: #fff; }
+
+.option-btn.wrong {
+  background: rgba(244,67,54,0.15);
+  border-color: #F44336;
+  color: var(--wrong-text);
+}
+
+.option-btn.wrong .opt-letter { background: #F44336; color: #fff; }
+
+@keyframes correctPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+.option-btn:disabled { cursor: default; }
+
+.result-msg {
+  display: none;
+  margin-top: 15px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.result-msg.correct-msg {
+  background: rgba(76,175,80,0.15);
+  border: 1px solid rgba(76,175,80,0.4);
+  color: var(--correct-text);
+}
+
+.result-msg.wrong-msg {
+  background: rgba(244,67,54,0.15);
+  border: 1px solid rgba(244,67,54,0.4);
+  color: var(--wrong-text);
+}
+
+.next-btn {
+  display: none;
+  margin-top: 15px;
+  width: 100%;
+  background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+  border: none;
+  border-radius: 12px;
+  padding: 13px;
+  color: var(--btn-text);
+  font-size: 14px;
+  font-weight: 700;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.next-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px var(--card-glow); }
+
+/* INFO CARD */
+.info-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  transition: background 0.4s, border-color 0.4s;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.info-card h4 {
+  font-family: 'Playfair Display', serif;
+  color: var(--gold);
+  font-size: 16px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.progress-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.prog-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.prog-row .prog-label {
+  font-size: 12px;
+  color: var(--text-faint);
+  width: 100px;
+  flex-shrink: 0;
+}
+
+.prog-bar {
+  flex: 1;
+  height: 6px;
+  background: var(--progress-track);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.prog-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.5s ease;
+  width: 0%;
+}
+
+.prog-fill.north { background: var(--north); }
+.prog-fill.central { background: var(--central); }
+.prog-fill.south { background: var(--south); }
+
+.prog-row .prog-count {
+  font-size: 12px;
+  color: var(--text-muted);
+  width: 40px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* ACHIEVEMENT TOAST */
+.toast {
+  position: fixed;
+  top: 30px;
+  right: 30px;
+  background: var(--toast-bg);
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  padding: 16px 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  z-index: 1000;
+  transform: translateX(200%);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 10px 40px var(--toast-shadow);
+  max-width: 300px;
+}
+
+.toast.show { transform: translateX(0); }
+
+.toast-icon { font-size: 32px; }
+
+.toast-text .toast-title {
+  font-family: 'Playfair Display', serif;
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.toast-text .toast-sub {
+  color: var(--text-secondary);
+  font-size: 12px;
+  margin-top: 3px;
+}
+
+/* CONFETTI */
+.confetti-container {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 999;
+}
+
+.confetti-piece {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  animation: confettiFall linear forwards;
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* FINAL SCREEN */
+.final-screen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--overlay-bg);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 30px;
+}
+
+.final-screen.show { display: flex; }
+
+.final-screen .final-star { font-size: 80px; animation: float 2s ease-in-out infinite; margin-bottom: 20px; }
+
+.final-screen h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(32px, 6vw, 56px);
+  color: var(--gold);
+  text-shadow: 0 0 40px var(--card-glow);
+  margin-bottom: 10px;
+}
+
+.final-screen p { color: var(--text-secondary); font-size: 16px; margin-bottom: 30px; }
+
+.final-score {
+  font-size: 72px;
+  font-weight: 900;
+  color: var(--gold);
+  font-family: 'Playfair Display', serif;
+  line-height: 1;
+  margin: 10px 0;
+}
+
+.final-score span { font-size: 24px; color: var(--text-faint); }
+
+.restart-btn {
+  background: linear-gradient(135deg, var(--red), #E53935);
+  border: none;
+  border-radius: 50px;
+  padding: 16px 40px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-top: 20px;
+}
+
+.restart-btn:hover { transform: scale(1.05); box-shadow: 0 10px 30px rgba(200,16,46,0.3); }
+
+/* decorative lanterns */
+.lanterns {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 0;
+  display: flex;
+  justify-content: space-around;
+  padding: 0 5%;
+}
+
+.lantern {
+  width: 20px;
+  height: 30px;
+  border-radius: 50%;
+  opacity: 0.3;
+  animation: sway 4s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.lantern:nth-child(odd) { animation-delay: -2s; background: var(--red); }
+.lantern:nth-child(even) { background: var(--gold); }
+
+@keyframes sway {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(5px) rotate(5deg); }
+}
+
+/* INTRO / TUTORIAL */
+.intro-screen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--intro-bg);
+  z-index: 3000;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  color: var(--text-primary);
+}
+
+.intro-screen.show { display: flex; }
+
+.intro-card {
+  max-width: 900px;
+  width: 100%;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 26px;
+  text-align: left;
+}
+
+.intro-card h2 { font-family: 'Playfair Display', serif; color: var(--gold); margin-bottom: 8px; }
+.intro-card p { color: var(--text-secondary); margin-bottom: 12px; }
+
+.intro-actions { display:flex; gap:12px; align-items:center; margin-top:14px; }
+.btn-primary { background: linear-gradient(135deg,var(--gold-dark),var(--gold)); color:var(--btn-text); border:none; padding:10px 16px; border-radius:10px; cursor:pointer; font-weight:700; }
+.btn-secondary { background:transparent; border:1px solid var(--card-border); color:var(--gold); padding:8px 12px; border-radius:10px; cursor:pointer; }
+.intro-small { font-size:13px; color:var(--text-faint); }
+
+/* Timer */
+.timer-row {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:10px;
+}
+
+.timer-count {
+  font-size:14px;
+  color:var(--gold);
+  font-weight:700;
+  min-width:56px;
+  text-align:left;
+}
+
+.timer-bar {
+  flex:1;
+  height:8px;
+  background:var(--timer-track);
+  border-radius:6px;
+  overflow:hidden;
+}
+
+.timer-fill {
+  height:100%;
+  background:linear-gradient(90deg,var(--red),var(--gold));
+  width:100%;
+  transition:none;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes optionIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.quiz-content.animate .question-text,
+.quiz-content.animate .quiz-img,
+.quiz-content.animate .question-num {
+  animation: fadeInUp 360ms ease both;
+}
+
+.option-btn { opacity: 0; }
+.option-btn.animate { animation-name: optionIn; animation-duration: 360ms; animation-fill-mode: both; }
+
+@keyframes finalPop {
+  0% { transform: scale(0.96); opacity: 0; }
+  60% { transform: scale(1.02); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.final-screen.show { animation: finalPop 600ms cubic-bezier(.2,.9,.3,1) both; }
+
+/* ===================== LIGHT MODE ===================== */
+
+/* Light mode background: Lighthouse coastal scene */
+body[data-theme="light"]::before {
+  background:
+    linear-gradient(180deg, rgba(227,242,253,0.72) 0%, rgba(227,242,253,0.82) 50%, rgba(227,242,253,0.9) 100%),
+    url('images/bg-lighthouse.jpg') center/cover no-repeat;
+  filter: blur(3px);
+}
+
+body[data-theme="light"]::after {
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%231E88E5' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Light mode: map SVG overrides */
+body[data-theme="light"] .province-shape:hover { stroke: rgba(30,136,229,0.6); }
+body[data-theme="light"] .province-shape.selected { stroke: #1565C0; filter: drop-shadow(0 0 3px rgba(30,136,229,0.4)); }
+body[data-theme="light"] .island-dot { fill: #1E88E5; }
+body[data-theme="light"] .island-boundary { fill: rgba(30,136,229,0.04); stroke: rgba(30,136,229,0.25); }
+
+/* Light mode: lanterns less visible */
+body[data-theme="light"] .lantern { opacity: 0.12; }
+
+/* Light mode: text-shadow adjust */
+body[data-theme="light"] header h1 { text-shadow: 0 0 20px rgba(30,136,229,0.3), 2px 2px 0 #1565C0; }
+
+/* Light mode: restart button */
+body[data-theme="light"] .restart-btn { background: linear-gradient(135deg, #1565C0, #1E88E5); }
